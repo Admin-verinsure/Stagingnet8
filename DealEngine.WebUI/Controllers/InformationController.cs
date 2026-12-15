@@ -349,26 +349,76 @@ namespace DealEngine.WebUI.Controllers
                 model.SectionView = name;
                 model.ListSection = viewlist;
                 model.ClientProgramme = clientProgramme;
+                model.ClientProgrammeId = clientProgramme.Id;
+                model.IsClub = clientProgramme.IsClub;
+                model.IsDistrict = clientProgramme.IsDistrict;
+                model.IsIndependentEntity = clientProgramme.IsIndependentEntity;
+
+                if (model.OrganisationViewModel.OrganisationAttribute == null)
+                {
+                    model.OrganisationViewModel.OrganisationAttribute = new OrganisationAttribute(null);
+                }
+
+                if (sheet.OrganisationAttribute != null)
+                {
+                    var attr = sheet.OrganisationAttribute;
+                    var vm = model.OrganisationViewModel.OrganisationAttribute;
+
+                    vm.ActiveFeePaying = attr.ActiveFeePaying;
+                    vm.Honorary = attr.Honorary;
+                    vm.Associate = attr.Associate;
+                    vm.Family = attr.Family;
+                    vm.Community = attr.Community;
+                    vm.Volunteer = attr.Volunteer;
+                    vm.Corporate = attr.Corporate;
+                    vm.Alumni = attr.Alumni;
+                    vm.Trustees = attr.Trustees;
+                    vm.OtherMembers = attr.OtherMembers;
+                    vm.ClubTotal = attr.ClubTotal;
+
+                    vm.Dist_Rotary = attr.Dist_Rotary;
+                    vm.Dist_Rotaract = attr.Dist_Rotaract;
+                    vm.Dist_Interact = attr.Dist_Interact;
+                    vm.Dist_RotaKids = attr.Dist_RotaKids;
+                    vm.Dist_CommunityCore = attr.Dist_CommunityCore;
+                    vm.DistrictTotal = attr.DistrictTotal;
+
+                    vm.SPT_Companies = attr.SPT_Companies;
+                    vm.SPT_TradingTrusts = attr.SPT_TradingTrusts;
+                    vm.SPT_RevenueOver1m = attr.SPT_RevenueOver1m;
+                    vm.SPT_Revenue = attr.SPT_Revenue;
+                    vm.SPT_Total = attr.SPT_Total;
+                }
 
                 //build custom models
                 await GetRevenueViewModel(model, sheet.RevenueData, clientProgramme.BaseProgramme);
                 await GetRoleViewModel(model, sheet.RoleData);
+                await GetTrustDataModel(model, sheet);
+                await GetEventsDataModel(model, sheet);
                 if(sheet.AssetData != null)
                 await GetClubTrustAssetViewModel(model, sheet.AssetData, clientProgramme);
-                //build models from answers
-                await BuildModelFromAnswer(model, sheet.Answers.Where(s => s.ItemName.StartsWith("PMINZEPLViewModel", StringComparison.CurrentCulture)));
-                await BuildModelFromAnswer(model, sheet.Answers.Where(s => s.ItemName.StartsWith("ELViewModel", StringComparison.CurrentCulture)));
-                await BuildModelFromAnswer(model, sheet.Answers.Where(s => s.ItemName.StartsWith("EPLViewModel", StringComparison.CurrentCulture)));
-                await BuildModelFromAnswer(model, sheet.Answers.Where(s => s.ItemName.StartsWith("CLIViewModel", StringComparison.CurrentCulture)));
-                await BuildModelFromAnswer(model, sheet.Answers.Where(s => s.ItemName.StartsWith("SLViewModel", StringComparison.CurrentCulture)));
-                await BuildModelFromAnswer(model, sheet.Answers.Where(s => s.ItemName.StartsWith("PMINZPIViewModel", StringComparison.CurrentCulture)));
-                await BuildModelFromAnswer(model, sheet.Answers.Where(s => s.ItemName.StartsWith("PIViewModel", StringComparison.CurrentCulture)));
-                await BuildModelFromAnswer(model, sheet.Answers.Where(s => s.ItemName.StartsWith("DAOLIViewModel", StringComparison.CurrentCulture)));
-                await BuildModelFromAnswer(model, sheet.Answers.Where(s => s.ItemName.StartsWith("GLViewModel", StringComparison.CurrentCulture)));
-                await BuildModelFromAnswer(model, sheet.Answers.Where(s => s.ItemName.StartsWith("ClaimsHistoryViewModel", StringComparison.CurrentCulture)));
-                await BuildModelFromAnswer(model, sheet.Answers.Where(s => s.ItemName.StartsWith("FAPViewModel", StringComparison.CurrentCulture)));
-                await BuildModelFromAnswer(model, sheet.Answers.Where(s => s.ItemName.StartsWith("IPViewModel", StringComparison.CurrentCulture)));
-                await BuildModelFromAnswer(model, sheet.Answers.Where(s => s.ItemName.StartsWith("OTViewModel", StringComparison.CurrentCulture)));
+                //build models from answers (explicit calls kept to preserve original structure)
+                var clientAnswers = sheet.Answers ?? new List<ClientInformationAnswer>();
+                await BuildModelFromAnswer(model, clientAnswers.Where(s => s.ItemName.StartsWith("PMINZEPLViewModel", StringComparison.CurrentCulture)));
+                await BuildModelFromAnswer(model, clientAnswers.Where(s => s.ItemName.StartsWith("ELViewModel", StringComparison.CurrentCulture)));
+                await BuildModelFromAnswer(model, clientAnswers.Where(s => s.ItemName.StartsWith("EPLViewModel", StringComparison.CurrentCulture)));
+                await BuildModelFromAnswer(model, clientAnswers.Where(s => s.ItemName.StartsWith("CLIViewModel", StringComparison.CurrentCulture)));
+                await BuildModelFromAnswer(model, clientAnswers.Where(s => s.ItemName.StartsWith("SLViewModel", StringComparison.CurrentCulture)));
+                await BuildModelFromAnswer(model, clientAnswers.Where(s => s.ItemName.StartsWith("PMINZPIViewModel", StringComparison.CurrentCulture)));
+                await BuildModelFromAnswer(model, clientAnswers.Where(s => s.ItemName.StartsWith("PIViewModel", StringComparison.CurrentCulture)));
+                await BuildModelFromAnswer(model, clientAnswers.Where(s => s.ItemName.StartsWith("DAOLIViewModel", StringComparison.CurrentCulture)));
+                await BuildModelFromAnswer(model, clientAnswers.Where(s => s.ItemName.StartsWith("GLViewModel", StringComparison.CurrentCulture)));
+                await BuildModelFromAnswer(model, clientAnswers.Where(s => s.ItemName.StartsWith("ClaimsHistoryViewModel", StringComparison.CurrentCulture)));
+                await BuildModelFromAnswer(model, clientAnswers.Where(s => s.ItemName.StartsWith("FAPViewModel", StringComparison.CurrentCulture)));
+                await BuildModelFromAnswer(model, clientAnswers.Where(s => s.ItemName.StartsWith("IPViewModel", StringComparison.CurrentCulture)));
+                await BuildModelFromAnswer(model, clientAnswers.Where(s => s.ItemName.StartsWith("OTViewModel", StringComparison.CurrentCulture)));
+                await BuildModelFromAnswer(model, clientAnswers.Where(s => s.ItemName.StartsWith("GeneralViewModel", StringComparison.CurrentCulture)));
+                await BuildModelFromAnswer(model, clientAnswers.Where(s => s.ItemName.StartsWith("MLViewModel", StringComparison.CurrentCulture)));
+                await BuildModelFromAnswer(model, clientAnswers.Where(s => s.ItemName.StartsWith("BIViewModel", StringComparison.CurrentCulture)));
+                await BuildModelFromAnswer(model, clientAnswers.Where(s => s.ItemName.StartsWith("TAViewModel", StringComparison.CurrentCulture)));
+                await BuildModelFromAnswer(model, clientAnswers.Where(s => s.ItemName.StartsWith("CPViewModel", StringComparison.CurrentCulture)));
+                await BuildModelFromAnswer(model, clientAnswers.Where(s => s.ItemName.StartsWith("CTViewModel", StringComparison.CurrentCulture)));
+                await BuildModelFromAnswer(model, clientAnswers.Where(s => s.ItemName.StartsWith("EventsViewModel", StringComparison.CurrentCulture)));
 
                 model.AnswerSheetId = sheet.Id;
                 model.ClientInformationSheet = sheet;
@@ -571,6 +621,28 @@ namespace DealEngine.WebUI.Controllers
                 model.Status = sheet.Status;
                 List<ClientInformationAnswer> informationAnswers = await _clientInformationAnswer.GetAllClaimHistory();
                 informationAnswers.Where(c => c.ClientInformationSheet.Id == sheet.Id);
+
+                // Ensure report sections are hydrated with the saved answers for this client.
+                // Without this, section-based report rendering can appear blank.
+                if (model.Sections != null && sheet.Answers != null)
+                {
+                    foreach (var section in model.Sections)
+                    {
+                        if (section?.Items == null)
+                        {
+                            continue;
+                        }
+
+                        foreach (var reportItem in section.Items)
+                        {
+                            var answer = sheet.Answers.FirstOrDefault(a => a.ItemName == reportItem.Name);
+                            if (answer != null)
+                            {
+                                reportItem.Value = answer.Value;
+                            }
+                        }
+                    }
+                }
 
                 ViewBag.Title = " View Information Sheet ";
                 if (model.SectionView == "")
@@ -2039,7 +2111,7 @@ namespace DealEngine.WebUI.Controllers
 
                 if (eventval == 1)
                 {
-                    SaveEventsAnswer(user, sheet, collection);
+                    await SaveEventsAnswer(user, sheet, collection);
 
                 }
                 return Json("Success");

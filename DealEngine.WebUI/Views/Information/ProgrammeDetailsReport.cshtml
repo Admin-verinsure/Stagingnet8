@@ -130,6 +130,11 @@
             </article>
         </div>
     </section>
+    <div class="row" style="margin-top: 15px;">
+        <div class="col-sm-12 col-md-12 col-lg-8">
+            <a id="fullProposalReportPdfBtn" class="btn btn-primary btn-sm" style="display:none" target="_blank">Full Proposal Report</a>
+        </div>
+    </div>
 </div>
 
 @section pagespecific {
@@ -188,6 +193,8 @@
                 })
                 .done(function (data) {
                     //This is where the HTML saved by "SavePDFFile" should be then creating the PDF file by Ajax Request to controller to fileservice or something rather than doing it in 2 seperate functions in different controllers (for maintainability purposes)
+                    $("#fullProposalReportPdfBtn").attr("href", '@Url.Action("GetPDF", "File")?Id=' + data + '&ClientProgrammeId=@Model.ClientProgramme.Id');
+                    $("#fullProposalReportPdfBtn").show();
                     $(".fullreport").show();
                 })
                 .fail(function (a, s, d) {

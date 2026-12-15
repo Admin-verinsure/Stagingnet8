@@ -2,6 +2,12 @@
 
 <form id="EventsViewModel" class="is-valid" data-accordianId="Events involving the public">
 
+    @{ 
+        var showEventsTable =
+            (Model.EventsViewModel?.HasClubTrustEvent?.Any(o => o.Selected && o.Value == "1") ?? false)
+            || (Model.EventsViewModel?.EventsInfo?.Any() ?? false);
+    }
+
     <div class="mt-2 mb-3">
         <button class="btn btn-brick" type="button" data-bs-toggle="collapse" data-bs-target="#EventsAdvisoryPanel1" aria-expanded="true" aria-controls="trustAdvisoryPanel">
             <h5 class="m-0"><strong>Events involving the public</strong></h5>
@@ -43,7 +49,7 @@
     </div>
 
 
-    <div id="EventsViewModel.HasClubTrustEvent" hidden>
+    <div id="EventsViewModel.HasClubTrustEvent" @(showEventsTable ? "" : "hidden")>
         <div class="form-group">
             <div class="row">
                 <div class="col-9">
